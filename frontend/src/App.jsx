@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function ScoreRing({ score }) {
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -93,7 +95,7 @@ function App() {
     formData.append('jobDescription', jobDescription);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/resume/parse', formData);
+      const res = await axios.post(`${API_URL}/api/resume/parse`, formData);
       setText(res.data.text);
       setInfo(res.data.info);
       setExperience(res.data.experience || []);
@@ -101,11 +103,11 @@ function App() {
       setSkillMatch(res.data.skillMatch || null);
       setAtsScore(res.data.atsScore || null);
       setHasResult(true);
-     } catch (err) {
-  const backendMessage = err.response?.data?.error;
-  setErrorMsg(backendMessage || 'Something went wrong while analyzing the resume. Please try again.');
-  setHasResult(false);
-  } finally {
+    } catch (err) {
+      const backendMessage = err.response?.data?.error;
+      setErrorMsg(backendMessage || 'Something went wrong while analyzing the resume. Please try again.');
+      setHasResult(false);
+    } finally {
       setLoading(false);
     }
   };
@@ -116,7 +118,7 @@ function App() {
     setSuggestions(null);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/resume/suggestions', {
+      const res = await axios.post(`${API_URL}/api/resume/suggestions`, {
         resumeText: text,
         jobDescription,
         skillMatch,
@@ -136,7 +138,7 @@ function App() {
     setGeneratedSummary('');
 
     try {
-      const res = await axios.post('http://localhost:5000/api/resume/generate-summary', {
+      const res = await axios.post(`${API_URL}/api/resume/generate-summary`, {
         resumeText: text,
         jobDescription,
         info,
@@ -161,7 +163,7 @@ function App() {
     setImprovedResult(null);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/resume/rewrite', {
+      const res = await axios.post(`${API_URL}/api/resume/rewrite`, {
         originalText: textToImprove,
         jobDescription
       });
